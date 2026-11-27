@@ -22,6 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <body>
 <div id="app"></div>
 <template id="screen">
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}">
 <div dir="rtl" lang="he" style="width: 100%; max-width: 430px; height: 100vh; height: 100dvh; max-height: 900px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; position: relative; background: #FFFFFF; color: #14211E; font-family: Heebo, system-ui, sans-serif; font-size: 16px; text-align: right">
 
 <div style="flex: none; background: #FFF4DE; color: #5C3D00; font-size: 12px; text-align: center; padding: 5px 8px">הדגמה בלבד - כל השמות והתוצאות בדויים</div>
@@ -367,13 +368,238 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 </sc-if>
 </div>
+</sc-if>
+
+<sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ false }}">
+<div dir="rtl" lang="he" style="width: 100%; height: 100vh; height: 100dvh; box-sizing: border-box; display: flex; overflow: hidden; position: relative; background: #FFFFFF; color: #14211E; font-family: Heebo, system-ui, sans-serif; font-size: 15px; text-align: right">
+
+<nav aria-label="תפריט ראשי" style="flex: none; width: 216px; box-sizing: border-box; overflow-y: auto; background: #123F38; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px; padding: 14px 10px">
+<div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 0 6px 14px">
+<img src="app-icon.png" alt="" style="width: 44px; height: 44px; border-radius: 10px">
+<div dir="ltr" style="font-size: 19px; font-weight: 800">KinetiTrack</div>
+</div>
+<sc-for list="{{ dNav }}" as="n" hint-placeholder-count="5">
+<button type="button" onClick="{{ n.pick }}" aria-pressed="{{ n.on }}" style="{{ n.style }}">{{ n.label }}</button>
+</sc-for>
+<div style="flex: none; height: 1px; background: #2F6A5F; margin: 8px 6px"></div>
+<sc-for list="{{ dMore }}" as="n" hint-placeholder-count="5">
+<button type="button" onClick="{{ n.pick }}" style="{{ n.style }}">{{ n.label }}</button>
+</sc-for>
+</nav>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="flex: none; background: #FFF4DE; color: #5C3D00; font-size: 12px; text-align: center; padding: 5px 8px">הדגמה בלבד - כל השמות והתוצאות בדויים</div>
+<main style="flex: 1; min-height: 0; overflow: auto; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="flex: none; margin: 0; font-size: 24px; color: #123F38">{{ dTitle }}</h1>
+
+<sc-if value="{{ dIsHome }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start">
+<div style="flex: 1 1 320px; max-width: 520px; display: flex; flex-direction: column; gap: 6px">
+<input type="text" aria-label="חיפוש מתאמן/ת" value="{{ dq }}" onChange="{{ dOnQ }}" maxLength="40" autoComplete="off" placeholder="חיפוש מתאמן/ת: שם, כינוי או מספר" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 2px solid #9DB7B0; border-radius: 12px; font-size: 17px">
+<sc-for list="{{ dMatches }}" as="t" hint-placeholder-count="0">
+<button type="button" onClick="{{ t.pick }}" style="min-height: 44px; text-align: right; padding: 6px 14px; border: 1px solid #D5E1DE; border-radius: 10px; background: #FFFFFF; color: #14211E"><span style="font-weight: 700">{{ t.name }}</span> <span style="font-size: 13px; color: #4E625D">{{ t.details }}</span></button>
+</sc-for>
+</div>
+<button type="button" onClick="{{ dGoEntry }}" style="flex: none; height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: #1D6355; color: #FFFFFF; font-size: 17px; font-weight: 700">+ הוספת תוצאות</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{ dKpis }}" as="k" hint-placeholder-count="3">
+<div style="flex: 1 1 180px; max-width: 280px; box-sizing: border-box; padding: 14px; border-radius: 14px; background: #F3F8F6; text-align: center"><div style="font-size: 34px; font-weight: 800; color: #123F38">{{ k.value }}</div><div>{{ k.label }}</div></div>
+</sc-for>
+</div>
+<div style="max-width: 864px; box-sizing: border-box; border: 1px solid #D5E1DE; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">7 הימים האחרונים לפי קטגוריה (מבחנים)</h2>
+<sc-for list="{{ dCats }}" as="c" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 130px minmax(0, 1fr) 270px; align-items: center; gap: 12px">
+<span style="font-weight: 700">{{ c.name }}</span>
+<div aria-hidden="true" style="display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: #EEF2F1"><div style="{{ c.s1 }}"></div><div style="{{ c.s2 }}"></div><div style="{{ c.s3 }}"></div><div style="{{ c.s4 }}"></div></div>
+<span style="font-size: 13px; color: #31453F">{{ c.text }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ dIsEntry }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 960px">
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="dact" style="font-weight: 700">פעילות</label>
+<select id="dact" value="{{ dAct }}" onChange="{{ dOnAct }}" style="height: 44px; min-width: 220px; padding: 0 10px; border: 2px solid #9DB7B0; border-radius: 10px; background: #FFFFFF; font-size: 16px">
+<option value="sprint">10m Sprint</option>
+<option value="ttest">T-Test</option>
+<option value="flamingo">Flamingo Balance</option>
+<option value="ybal">Y-Balance</option>
+<option value="side">Sideways Jumps</option>
+<option value="reach">Sit and Reach</option>
+<option value="jump">Vertical Jump</option>
+<option value="push">Push-ups</option>
+<option value="react">Light Reaction</option>
+</select>
+</div>
+<div style="display: flex; gap: 6px; width: 300px">
+<sc-for list="{{ dEntryContexts }}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 6px; width: 190px">
+<sc-for list="{{ dEntryDates }}" as="c" hint-placeholder-count="2">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="font-size: 13px; color: #4E625D">הקלידו שם ולחצו Enter, הקלידו תוצאה ולחצו Enter. כל שורה נשמרת מיד.</div>
+<div style="border: 1px solid #D5E1DE; border-radius: 14px; overflow: hidden">
+<div style="display: grid; grid-template-columns: minmax(170px, 2fr) minmax(90px, 1fr) minmax(60px, 0.8fr) minmax(90px, 1.3fr) 140px; gap: 8px; padding: 10px 14px; background: #F3F8F6; font-weight: 700"><span>מתאמן/ת</span><span>תוצאה <span style="font-weight: 400">{{ dUnit }}</span></span><span>קודמת</span><span>שינוי</span><span></span></div>
+<sc-for list="{{ dRows }}" as="r" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: minmax(170px, 2fr) minmax(90px, 1fr) minmax(60px, 0.8fr) minmax(90px, 1.3fr) 140px; gap: 8px; align-items: center; padding: 8px 14px; border-top: 1px solid #E3ECEA">
+<span style="font-weight: 700">{{ r.name }}</span><span style="font-size: 18px; font-weight: 800">{{ r.value }}</span><span>{{ r.prev }}</span><span style="{{ r.changeStyle }}">{{ r.change }}</span>
+<span style="display: flex; gap: 6px"><button type="button" onClick="{{ r.fix }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #1D6355; border-radius: 8px; background: #FFFFFF; color: #1D6355; font-weight: 700">תיקון</button><button type="button" onClick="{{ r.remove }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #B3261E; border-radius: 8px; background: #FFFFFF; color: #B3261E; font-weight: 700">הסרה</button></span>
+</div>
+</sc-for>
+<div style="display: grid; grid-template-columns: minmax(170px, 2fr) minmax(90px, 1fr) minmax(60px, 0.8fr) minmax(90px, 1.3fr) 140px; gap: 8px; align-items: start; padding: 10px 14px; border-top: 2px solid #1D6355">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<input type="text" ref="{{ dNameRef }}" aria-label="שם המתאמן/ת" value="{{ dEq }}" onChange="{{ dOnEq }}" onKeyDown="{{ dNameKey }}" maxLength="40" autoComplete="off" placeholder="הקלידו שם..." style="height: 42px; box-sizing: border-box; width: 100%; padding: 0 12px; border: 2px solid #9DB7B0; border-radius: 10px; font-size: 16px">
+<sc-for list="{{ dEntryMatches }}" as="t" hint-placeholder-count="0">
+<button type="button" onClick="{{ t.pick }}" style="min-height: 38px; text-align: right; padding: 4px 12px; border: 1px solid #D5E1DE; border-radius: 8px; background: #FFFFFF; color: #14211E"><span style="font-weight: 700">{{ t.name }}</span> <span style="font-size: 12px; color: #4E625D">{{ t.details }}</span></button>
+</sc-for>
+</div>
+<input type="text" ref="{{ dValueRef }}" aria-label="תוצאה" dir="ltr" inputMode="decimal" value="{{ dEValue }}" onChange="{{ dOnEValue }}" onKeyDown="{{ dValueKey }}" maxLength="8" autoComplete="off" style="height: 42px; box-sizing: border-box; width: 100%; text-align: center; border: 2px solid #1D6355; border-radius: 10px; font-size: 20px; font-weight: 800">
+<span style="padding-top: 10px">{{ dDraftPrev }}</span>
+<span style="padding-top: 10px; font-size: 13px; color: #5C3D00">{{ dDraftWarn }}</span>
+<button type="button" onClick="{{ dSaveRow }}" style="height: 42px; border: 0; border-radius: 10px; background: #1D6355; color: #FFFFFF; font-weight: 700">שמירה</button>
+</div>
+</div>
+<sc-if value="{{ dHasError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="color: #B3261E; font-weight: 700">{{ dError }}</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ dIsTrainees }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 620px">
+<input type="text" aria-label="חיפוש מתאמן/ת" value="{{ dq }}" onChange="{{ dOnQ }}" maxLength="40" autoComplete="off" placeholder="שם, כינוי או מספר" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 2px solid #9DB7B0; border-radius: 12px; font-size: 17px">
+<div style="font-size: 13px; color: #4E625D">שמות מוצגים רק אחרי הקלדה. בהדגמה נסו להקליד: נועם</div>
+<sc-for list="{{ dMatches }}" as="t" hint-placeholder-count="0">
+<button type="button" onClick="{{ t.pick }}" style="min-height: 48px; text-align: right; padding: 8px 14px; border: 1px solid #D5E1DE; border-radius: 10px; background: #FFFFFF; color: #14211E"><span style="font-weight: 700">{{ t.name }}</span> <span style="font-size: 13px; color: #4E625D">{{ t.details }}</span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ dIsCard }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="color: #4E625D">{{ dCardSub }}</span><button type="button" onClick="{{ dAddFor }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #1D6355; color: #FFFFFF; font-weight: 700">+ הוספת תוצאה</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+<div style="flex: 0 0 clamp(236px, 24vw, 300px); display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ dGroups }}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 6px 0 0; font-size: 13px; color: #1D6355">{{ g.name }}</h2>
+<sc-for list="{{ g.items }}" as="a" hint-placeholder-count="2">
+<button type="button" onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="{{ a.style }}">
+<span style="flex: 1; min-width: 0; display: block"><span dir="ltr" style="display: block; text-align: right; font-weight: 700">{{ a.name }}</span><span style="display: block; font-size: 17px; font-weight: 800">{{ a.latest }}</span><span style="{{ a.deltaStyle }}">{{ a.delta }}</span></span>
+<svg width="80" height="36" viewBox="0 0 80 36" fill="none" aria-hidden="true" style="flex: none"><path d="{{ a.spark }}" stroke="#1D6355" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1 1 370px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h2 dir="ltr" style="margin: 0; text-align: right; font-size: 19px">{{ dActName }}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 18px">
+<div style="display: flex; gap: 6px; width: 260px"><sc-for list="{{ dRanges }}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="{{ r.style }}">{{ r.label }}</button></sc-for></div>
+<div style="display: flex; gap: 6px; width: 260px"><sc-for list="{{ dCardContexts }}" as="c" hint-placeholder-count="3"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div>
+</div>
+<div style="font-size: 13px; color: #4E625D">{{ dDirection }}</div>
+<sc-if value="{{ dHasChart }}" hint-placeholder-val="{{ true }}">
+<div dir="ltr" style="border: 1px solid #D5E1DE; border-radius: 14px; padding: 10px 14px">
+<div style="font-size: 12px; color: #4E625D">{{ dMax }}</div>
+<svg width="100%" viewBox="0 0 700 240" fill="none" role="img" aria-label="גרף התוצאות לאורך זמן" style="display: block"><path d="M8 12H692M8 120H692M8 228H692" stroke="#E3ECEA" stroke-width="1"></path><path d="{{ dPath }}" stroke="#1D6355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{ dDots }}" fill="#1D6355"></path></svg>
+<div style="font-size: 12px; color: #4E625D">{{ dMin }}</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; border-top: 1px solid #E3ECEA; padding-top: 4px"><span dir="rtl">{{ dFrom }}</span><span dir="rtl">{{ dTo }}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ dChartEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="color: #4E625D; padding: 24px 0; text-align: center">אין תוצאות בטווח ובהקשר שנבחרו.</div>
+</sc-if>
+<sc-if value="{{ dHasError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="color: #B3261E; font-weight: 700">{{ dError }}</div>
+</sc-if>
+<div style="border: 1px solid #D5E1DE; border-radius: 14px; overflow: hidden">
+<div style="display: grid; grid-template-columns: minmax(110px, 1.2fr) minmax(90px, 1fr) minmax(0, 1fr) 140px; gap: 8px; padding: 9px 14px; background: #F3F8F6; font-weight: 700"><span>תאריך</span><span>תוצאה</span><span>הערה</span><span></span></div>
+<sc-for list="{{ dHistory }}" as="r" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: minmax(110px, 1.2fr) minmax(90px, 1fr) minmax(0, 1fr) 140px; gap: 8px; align-items: center; padding: 6px 14px; border-top: 1px solid #E3ECEA">
+<span>{{ r.date }}</span>
+<span>
+<sc-if value="{{ r.viewing }}" hint-placeholder-val="{{ true }}"><span style="font-weight: 800">{{ r.value }}</span></sc-if>
+<sc-if value="{{ r.editing }}" hint-placeholder-val="{{ false }}"><input type="text" aria-label="תוצאה" dir="ltr" inputMode="decimal" value="{{ r.editValue }}" onChange="{{ r.onEdit }}" maxLength="8" style="width: 100%; height: 36px; box-sizing: border-box; text-align: center; border: 2px solid #1D6355; border-radius: 8px; font-size: 16px"></sc-if>
+</span>
+<span style="font-size: 13px">{{ r.note }}</span>
+<span style="display: flex; gap: 6px"><button type="button" onClick="{{ r.primary }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #1D6355; border-radius: 8px; background: #FFFFFF; color: #1D6355; font-weight: 700">{{ r.primaryLabel }}</button><button type="button" onClick="{{ r.secondary }}" style="{{ r.secondaryStyle }}">{{ r.secondaryLabel }}</button></span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ dIsProgress }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center">
+<div style="display: flex; gap: 6px; width: 360px"><sc-for list="{{ periodOptions }}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div>
+<div style="display: flex; gap: 6px; width: 270px"><sc-for list="{{ progressContexts }}" as="c" hint-placeholder-count="3"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div>
+<select aria-label="קטגוריה" value="{{ progressCat }}" onChange="{{ onProgressCat }}" style="height: 44px; min-width: 180px; padding: 0 10px; border: 1px solid #9DB7B0; border-radius: 10px; background: #FFFFFF; font-size: 15px">
+<option value="all">כל הקטגוריות</option>
+<option value="agility">זריזות</option>
+<option value="balance">שיווי משקל</option>
+<option value="coordination">קואורדינציה</option>
+<option value="flexibility">גמישות</option>
+<option value="power">כוח ועוצמה</option>
+<option value="reaction">תגובה</option>
+<option value="speed">מהירות</option>
+</select>
+<span style="color: #31453F">תוצאות: <strong>{{ totalResults }}</strong> · מתאמנים: <strong>{{ totalTrainees }}</strong></span>
+</div>
+<sc-if value="{{ progressEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="color: #4E625D">אין תוצאות בתקופה ובמסננים שנבחרו.</div>
+</sc-if>
+<sc-if value="{{ progressHas }}" hint-placeholder-val="{{ true }}">
+<div style="border: 1px solid #D5E1DE; border-radius: 14px; overflow: hidden">
+<div style="display: grid; grid-template-columns: minmax(120px, 1.5fr) 70px minmax(70px, 2fr) 74px 74px 52px 66px; gap: 8px; align-items: center; padding: 6px 14px; background: #F3F8F6">
+<sc-for list="{{ dHeads }}" as="h" hint-placeholder-count="7"><button type="button" onClick="{{ h.pick }}" style="min-height: 36px; padding: 0; border: 0; background: transparent; color: #14211E; font-weight: 700; font-size: 14px; text-align: right">{{ h.label }}</button></sc-for>
+</div>
+<sc-for list="{{ dTable }}" as="b" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(120px, 1.5fr) 70px minmax(70px, 2fr) 74px 74px 52px 66px; gap: 8px; align-items: center; padding: 10px 14px; border-top: 1px solid #E3ECEA">
+<span dir="ltr" style="text-align: right; font-weight: 700">{{ b.name }}</span><span>{{ b.total }}</span>
+<div aria-hidden="true" style="display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: #EEF2F1"><div style="{{ b.s1 }}"></div><div style="{{ b.s2 }}"></div><div style="{{ b.s3 }}"></div><div style="{{ b.s4 }}"></div></div>
+<span style="color: #17693A; font-weight: 700">{{ b.better }}</span><span>{{ b.same }}</span><span style="color: #A13D08; font-weight: 700">{{ b.worse }}</span><span style="color: #245E8C">{{ b.first }}</span>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 13px; color: #4E625D">מספר מתאמנים בכל פעילות. ההשוואה היא לתוצאה הקודמת באותו הקשר. לחיצה על כותרת ממיינת.</div>
+</sc-if>
+</div>
+</sc-if>
+</main>
+</div>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: #14211E; color: #FFFFFF">
+<div>{{ toast }}</div>
+<sc-if value="{{ canRestore }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ restore }}" style="min-height: 38px; padding: 0 12px; border: 1px solid #FFFFFF; border-radius: 8px; background: transparent; color: #FFFFFF; font-weight: 700">שחזור</button></sc-if>
+<button type="button" onClick="{{ closeToast }}" style="min-height: 38px; padding: 0 12px; border: 0; background: transparent; color: #CFE9E1">סגירה</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
 </template>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
 <script>
 (function () {
   var h = React.createElement;
-  var names = { onclick: 'onClick', onchange: 'onChange', inputmode: 'inputMode', maxlength: 'maxLength', autocomplete: 'autoComplete', 'for': 'htmlFor', 'class': 'className' };
+  var names = { onclick: 'onClick', onchange: 'onChange', onkeydown: 'onKeyDown', inputmode: 'inputMode', maxlength: 'maxLength', autocomplete: 'autoComplete', 'for': 'htmlFor', 'class': 'className' };
   var whole = /^\{\{\s*([\w.$]+)\s*\}\}$/;
   var each = /\{\{\s*([\w.$]+)\s*\}\}/g;
 
@@ -436,8 +662,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   var DCLogic = (function () {
     return class extends React.Component {
       render() {
-        var root = document.getElementById('screen').content.firstElementChild;
-        return build(root, this.renderVals(), 'root');
+        var content = document.getElementById('screen').content;
+        return h(React.Fragment, null, children(content, this.renderVals()));
       }
     };
   })();
@@ -490,7 +716,7 @@ function makeData() {
       if (!rich && rnd() > 0.55) return;
       const level = a.base + (rnd() - 0.5) * a.spread;
       const n = rich ? 6 : 2 + Math.floor(rnd() * 4);
-      let ago = rich ? 1 + (ai % 5) : 1 + Math.floor(rnd() * 24);
+      let ago = rich ? 1 + (ai % 5) : (ti % 9 === 4 ? 35 : 1) + Math.floor(rnd() * 24);
       const days = [];
       for (let k = 0; k < n; k++) { days.push(ago); ago += 9 + Math.floor(rnd() * 12); }
       days.reverse().forEach((day, k) => {
@@ -519,7 +745,8 @@ class Component extends DCLogic {
       q: '', openId: null, pq: '', picker: false, recent: ['sprint', 'jump'],
       saved: null, done: false, editId: null, cat: 'all',
       chartAid: 'sprint', range: 90, chartCtx: 'test',
-      period: 7, pctx: 'test', pcat: 'all', toast: '', removed: null
+      period: 7, pctx: 'test', pcat: 'all', toast: '', removed: null,
+      wide: this.isWide(), d: { screen: 'home', q: '', tid: null, aid: 'sprint', range: 90, ctx: 'test', editId: null, editValue: '', eq: '', eTid: null, eValue: '', eAid: 'sprint', eCtx: 'test', eAgo: 0, rows: [], rowEdit: null, error: '', sort: 'worse', desc: true }
     };
   }
   go(screen, extra) {
@@ -799,11 +1026,211 @@ class Component extends DCLogic {
     const tab = (on) => 'flex: 1; min-height: 58px; border: 0; border-top: 4px solid ' + (on ? '#1D6355' : 'transparent') + '; background: #FFFFFF; color: ' + (on ? '#1D6355' : '#4E625D') + '; font-size: 16px; font-weight: ' + (on ? '800' : '500');
     vals.homeTabStyle = tab(s.screen === 'home');
     vals.progressTabStyle = tab(s.screen === 'progress');
-    return vals;
+    return Object.assign(vals, this.desktopVals(vals));
+  }
+  isWide() {
+    if (this.props && this.props.desktop) return true;
+    return !!(this.props && this.props.auto) && window.innerWidth >= 900;
+  }
+  componentDidMount() {
+    if (!this.props.auto) return;
+    this.onResize = () => { const wide = this.isWide(); if (wide !== this.state.wide) this.setState({ wide: wide, toast: '' }); };
+    window.addEventListener('resize', this.onResize);
+  }
+  componentWillUnmount() { if (this.onResize) window.removeEventListener('resize', this.onResize); }
+  dSet(patch, extra) { this.setState((s) => Object.assign({ d: Object.assign({}, s.d, patch) }, extra || {})); }
+  parseValue(a, text) {
+    const raw = String(text).trim().replace(',', '.');
+    const pattern = a.dec === 0 ? /^\d+$/ : new RegExp('^\\d+(\\.\\d{1,' + a.dec + '})?$');
+    return pattern.test(raw) ? Number(raw) : null;
+  }
+  valueError(a) { return a.dec === 0 ? 'יש להזין מספר שלם' : 'יש להזין מספר, עד ' + a.dec + ' ספרות אחרי הנקודה'; }
+  findTrainees(query) {
+    const q = query.trim();
+    if (!q) return [];
+    return this.state.trainees.filter((x) => (x.first + ' ' + x.last).includes(q) || (x.nick && x.nick.includes(q)) || String(x.id).startsWith(q)).slice(0, 6);
+  }
+  traineeDetails(x) {
+    return (x.nick ? 'כינוי: ' + x.nick + ' · ' : '') + 'נולד/ה: ' + x.bAgo.getDate() + ' ' + MONTHS[x.bAgo.getMonth()] + ' ' + x.bAgo.getFullYear() + ' · מספר ' + x.id;
+  }
+  focusValue() { setTimeout(() => { if (this.valueEl) this.valueEl.focus(); }, 30); }
+  focusName() { setTimeout(() => { if (this.nameEl) this.nameEl.focus(); }, 30); }
+  pickEntryTrainee(x) { this.dSet({ eTid: x.id, eq: x.first + ' ' + x.last, error: '' }); this.focusValue(); }
+  saveRow() {
+    const s = this.state, d = s.d, a = actById(d.eAid);
+    if (!d.eTid) { this.dSet({ error: 'יש לבחור מתאמן/ת מהרשימה' }); this.focusName(); return; }
+    const v = this.parseValue(a, d.eValue);
+    if (v === null) { this.dSet({ error: this.valueError(a) }); this.focusValue(); return; }
+    let results, rows = d.rows, nextId = s.nextId;
+    if (d.rowEdit) {
+      results = s.results.map((r) => r.id === d.rowEdit ? Object.assign({}, r, { t: d.eTid, v: v }) : r);
+    } else {
+      results = s.results.concat([{ id: nextId, t: d.eTid, a: a.id, v: v, day: d.eAgo, ctx: d.eCtx, note: '' }]);
+      rows = rows.concat([nextId]);
+      nextId++;
+    }
+    this.dSet({ rows: rows, rowEdit: null, eTid: null, eq: '', eValue: '', error: '' }, { results: results, nextId: nextId, toast: '' });
+    this.focusName();
+  }
+  removeResult(r) {
+    this.setState((s) => ({ results: s.results.filter((y) => y.id !== r.id), removed: r, toast: 'התוצאה הועברה לסל המחזור' }));
+  }
+  desktopVals(vals) {
+    const s = this.state, d = s.d;
+    const nameOf = (x) => x.first + ' ' + x.last;
+    const byTime = (x, y) => (y.day - x.day) || (x.id - y.id);
+    const tone = { better: '#17693A', worse: '#A13D08', same: '#4E625D', first: '#245E8C' };
+    const nav = (screen) => () => this.dSet({ screen: screen, q: '', error: '', editId: null }, { toast: '' });
+    const navStyle = (on) => 'flex: none; min-height: 42px; text-align: right; padding: 0 12px; border: 0; border-radius: 10px; font-size: 15px; font-weight: ' + (on ? '800' : '500') + '; background: ' + (on ? '#FFFFFF' : 'transparent') + '; color: ' + (on ? '#123F38' : '#FFFFFF');
+    const out = {
+      isDesktop: !!this.props.desktop || s.wide, isPhone: !(this.props.desktop || s.wide),
+      dIsHome: d.screen === 'home', dIsEntry: d.screen === 'entry', dIsTrainees: d.screen === 'trainees', dIsCard: d.screen === 'card', dIsProgress: d.screen === 'progress'
+    };
+    out.dNav = [['home', 'בית'], ['entry', 'הזנת תוצאות'], ['trainees', 'מתאמנים'], ['progress', 'התקדמות']].map((e) => {
+      const on = d.screen === e[0] || (e[0] === 'trainees' && d.screen === 'card');
+      return { label: e[1], on: on, pick: nav(e[0]), style: navStyle(on) };
+    });
+    out.dMore = ['פעילויות וקטגוריות', 'ארכיון', 'סל מחזור', 'גיבוי ושחזור', 'ייצוא לאקסל'].map((label) => ({ label: label, pick: vals.notInDemo, style: navStyle(false) }))
+      .concat([{ label: 'איפוס ההדגמה', pick: vals.resetDemo, style: navStyle(false) + '; color: #CFE9E1' }]);
+    const card = d.tid ? s.trainees.find((x) => x.id === d.tid) : null;
+    const titles = { home: 'בית', entry: 'הזנת תוצאות', trainees: 'מתאמנים', progress: 'התקדמות' };
+    out.dTitle = d.screen === 'card' && card ? nameOf(card) : titles[d.screen];
+    out.dHasError = !!d.error; out.dError = d.error;
+
+    out.dq = d.q;
+    out.dOnQ = (e) => this.dSet({ q: e.target.value });
+    out.dMatches = this.findTrainees(d.q).map((x) => ({ name: nameOf(x), details: this.traineeDetails(x), pick: () => this.dSet({ screen: 'card', tid: x.id, q: '', aid: null, editId: null, error: '' }) }));
+    out.dGoEntry = nav('entry');
+
+    const week = s.results.filter((r) => r.day < 7);
+    const recent = new Set(s.results.filter((r) => r.day < 30).map((r) => r.t));
+    out.dKpis = [
+      { value: week.length, label: 'תוצאות ב-7 ימים' },
+      { value: new Set(week.map((r) => r.t)).size, label: 'מתאמנים ב-7 ימים' },
+      { value: s.trainees.length - recent.size, label: 'ללא תוצאה ב-30 ימים' }
+    ];
+    const latest = {};
+    week.filter((r) => r.ctx === 'test').sort(byTime).forEach((r) => { latest[r.t + '|' + r.a] = r; });
+    const sums = {};
+    Object.keys(latest).forEach((k) => {
+      const r = latest[k], a = actById(r.a);
+      const n = sums[a.cat] || (sums[a.cat] = { better: 0, same: 0, worse: 0, first: 0 });
+      n[this.compare(a, r.v, this.previousOf(s.results, r.t, r.a, r.ctx, r.day, r.id)).kind]++;
+    });
+    const seg = (count, total, color) => 'width: ' + (total ? (100 * count / total) : 0) + '%; background: ' + color;
+    out.dCats = Object.keys(sums).sort((x, y) => CATS[x].localeCompare(CATS[y], 'he')).map((c) => {
+      const n = sums[c], total = n.better + n.same + n.worse + n.first;
+      return { name: CATS[c], text: 'השתפרו ' + n.better + ' · ללא שינוי ' + n.same + ' · ירדו ' + n.worse + ' · ראשונה ' + n.first, s1: seg(n.better, total, '#2E8B57'), s2: seg(n.same, total, '#9AA5A1'), s3: seg(n.worse, total, '#D9661F'), s4: seg(n.first, total, '#8DB8DA') };
+    });
+
+    const ea = actById(d.eAid);
+    const clear = { rows: [], rowEdit: null, eTid: null, eq: '', eValue: '', error: '' };
+    out.dAct = d.eAid;
+    out.dOnAct = (e) => this.dSet(Object.assign({}, clear, { eAid: e.target.value }));
+    out.dUnit = '(' + ea.unit + ')';
+    out.dEntryContexts = this.options([['test', CTX.test], ['check', CTX.check], ['training', CTX.training]], d.eCtx, (v) => this.dSet(Object.assign({}, clear, { eCtx: v })), true);
+    out.dEntryDates = this.options([[0, 'היום'], [1, 'אתמול']], d.eAgo, (v) => this.dSet(Object.assign({}, clear, { eAgo: v })), true);
+    out.dRows = d.rows.map((id) => s.results.find((r) => r.id === id)).filter(Boolean).map((r) => {
+      const t = s.trainees.find((x) => x.id === r.t);
+      const prev = this.previousOf(s.results, r.t, r.a, r.ctx, r.day, r.id);
+      const cmp = this.compare(ea, r.v, prev);
+      return {
+        name: nameOf(t), value: fmt(ea, r.v), prev: prev ? fmt(ea, prev.v) : '-', change: cmp.text, changeStyle: 'font-weight: 700; color: ' + tone[cmp.kind],
+        fix: () => { this.dSet({ rowEdit: r.id, eTid: r.t, eq: nameOf(t), eValue: fmt(ea, r.v), error: '' }); this.focusValue(); },
+        remove: () => this.removeResult(r)
+      };
+    });
+    out.dNameRef = this.nameRef || (this.nameRef = (el) => { this.nameEl = el; });
+    out.dValueRef = this.valueRef || (this.valueRef = (el) => { this.valueEl = el; });
+    out.dEq = d.eq; out.dEValue = d.eValue;
+    out.dOnEq = (e) => this.dSet({ eq: e.target.value, eTid: null, error: '' });
+    out.dOnEValue = (e) => this.dSet({ eValue: e.target.value, error: '' });
+    const suggestions = d.eTid ? [] : this.findTrainees(d.eq);
+    out.dEntryMatches = suggestions.map((x) => ({ name: nameOf(x), details: this.traineeDetails(x), pick: () => this.pickEntryTrainee(x) }));
+    out.dNameKey = (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (suggestions.length === 1) this.pickEntryTrainee(suggestions[0]);
+      else if (suggestions.length > 1) this.dSet({ error: 'נמצאו כמה מתאמנים. בחרו מהרשימה או המשיכו להקליד.' });
+      else if (d.eTid) this.focusValue();
+    };
+    out.dValueKey = (e) => { if (e.key === 'Enter') { e.preventDefault(); this.saveRow(); } };
+    out.dSaveRow = () => this.saveRow();
+    let draftPrev = '', warn = '';
+    if (d.eTid) {
+      const prev = this.previousOf(s.results, d.eTid, ea.id, d.eCtx, d.eAgo, d.rowEdit || s.nextId);
+      draftPrev = prev ? fmt(ea, prev.v) : '-';
+      const same = s.results.filter((r) => r.t === d.eTid && r.a === ea.id && r.ctx === d.eCtx && r.day === d.eAgo && r.id !== d.rowEdit);
+      if (same.length) warn = 'כבר נרשמה בתאריך זה: ' + fmt(ea, same[same.length - 1].v);
+    }
+    out.dDraftPrev = draftPrev; out.dDraftWarn = warn;
+
+    const mine = card ? s.results.filter((r) => r.t === card.id) : [];
+    const catKeys = Object.keys(CATS).sort((x, y) => CATS[x].localeCompare(CATS[y], 'he')).filter((c) => mine.some((r) => actById(r.a).cat === c));
+    const ordered = [].concat.apply([], catKeys.map((c) => ACTS.filter((x) => x.cat === c && mine.some((r) => r.a === x.id))));
+    const selected = ordered.find((x) => x.id === d.aid) || ordered[0] || actById('sprint');
+    const lastOf = (id) => { const all = mine.filter((r) => r.a === id).sort(byTime); return all[all.length - 1]; };
+    const selectedLast = lastOf(selected.id);
+    const context = d.aid === selected.id ? d.ctx : (selectedLast ? selectedLast.ctx : 'test');
+    out.dCardSub = card ? this.traineeDetails(card) : '';
+    out.dAddFor = () => this.dSet(Object.assign({}, clear, { screen: 'entry', eTid: card.id, eq: nameOf(card), eAid: selected.id, eCtx: context }));
+    out.dGroups = catKeys.map((c) => ({
+      name: CATS[c],
+      items: ordered.filter((x) => x.cat === c).map((x) => {
+        const last = lastOf(x.id);
+        const same = mine.filter((r) => r.a === x.id && r.ctx === last.ctx).sort(byTime);
+        const cmp = this.compare(x, last.v, same[same.length - 2]);
+        const on = x.id === selected.id;
+        return {
+          name: x.name, latest: withUnit(x, last.v), delta: cmp.text + cmp.arrow, deltaStyle: 'display: block; font-size: 13px; font-weight: 700; color: ' + tone[cmp.kind],
+          spark: this.paths(same.slice(-6), 80, 36, 4).line, on: on,
+          style: 'display: flex; align-items: center; gap: 8px; text-align: right; padding: 8px 10px; border-radius: 12px; color: #14211E; border: 2px solid ' + (on ? '#1D6355' : '#D5E1DE') + '; background: ' + (on ? '#EAF4F1' : '#FFFFFF'),
+          pick: () => this.dSet({ aid: x.id, ctx: last.ctx, editId: null, error: '' })
+        };
+      })
+    }));
+    const series = mine.filter((r) => r.a === selected.id && r.ctx === context && (d.range === 0 || r.day < d.range)).sort(byTime);
+    const cp = this.paths(series, 700, 240, 12);
+    out.dActName = selected.name;
+    out.dRanges = this.options([[30, '30 ימים'], [90, '90 ימים'], [0, 'הכל']], d.range, (v) => this.dSet({ range: v }), true);
+    out.dCardContexts = this.options([['test', CTX.test], ['check', CTX.check], ['training', CTX.training]], context, (v) => this.dSet({ aid: selected.id, ctx: v, editId: null }), true);
+    out.dDirection = (selected.lower ? 'ערך נמוך יותר = תוצאה טובה יותר' : 'ערך גבוה יותר = תוצאה טובה יותר') + ' · ' + selected.unit;
+    out.dHasChart = series.length > 0; out.dChartEmpty = !series.length;
+    out.dPath = cp.line; out.dDots = cp.pts ? cp.pts.map((p) => this.dot(p, 4.5)).join('') : '';
+    out.dMax = series.length ? fmt(selected, cp.max) : ''; out.dMin = series.length ? fmt(selected, cp.min) : '';
+    out.dFrom = series.length ? dateText(series[0].day) : ''; out.dTo = series.length ? dateText(series[series.length - 1].day) : '';
+    const outline = (color) => 'min-height: 36px; padding: 0 12px; border: 1px solid ' + color + '; border-radius: 8px; background: #FFFFFF; color: ' + color + '; font-weight: 700';
+    out.dHistory = series.slice().reverse().map((r) => {
+      const editing = d.editId === r.id;
+      return {
+        date: dateText(r.day), value: withUnit(selected, r.v), note: r.note, editing: editing, viewing: !editing, editValue: d.editValue,
+        onEdit: (e) => this.dSet({ editValue: e.target.value, error: '' }),
+        primaryLabel: editing ? 'שמירה' : 'עריכה',
+        primary: editing ? () => {
+          const v = this.parseValue(selected, this.state.d.editValue);
+          if (v === null) { this.dSet({ error: this.valueError(selected) }); return; }
+          this.dSet({ editId: null, error: '' }, { results: this.state.results.map((y) => y.id === r.id ? Object.assign({}, y, { v: v }) : y), toast: 'השינוי נשמר', removed: null });
+        } : () => this.dSet({ editId: r.id, editValue: fmt(selected, r.v), aid: selected.id, ctx: context, error: '' }),
+        secondaryLabel: editing ? 'ביטול' : 'מחיקה',
+        secondaryStyle: outline(editing ? '#4E625D' : '#B3261E'),
+        secondary: editing ? () => this.dSet({ editId: null, error: '' }) : () => this.removeResult(r)
+      };
+    });
+
+    const heads = [['name', 'פעילות'], ['total', 'מתאמנים'], ['better', 'מאזן'], ['better', 'השתפרו'], ['same', 'ללא שינוי'], ['worse', 'ירדו'], ['first', 'ראשונה']];
+    out.dHeads = heads.map((h) => ({
+      label: h[1] + (d.sort === h[0] && h[1] !== 'מאזן' ? (d.desc ? ' ▼' : ' ▲') : ''),
+      pick: () => this.dSet({ sort: h[0], desc: d.sort === h[0] ? !d.desc : h[0] !== 'name' })
+    }));
+    out.dTable = vals.bars.slice().sort((x, y) => {
+      const order = d.sort === 'name' ? x.name.localeCompare(y.name) : x[d.sort] - y[d.sort];
+      return d.desc ? -order : order;
+    });
+    return out;
   }
 }
 
-  ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
+  ReactDOM.createRoot(document.getElementById('app')).render(h(Component, { auto: true }));
 })();
 </script>
 </body>
