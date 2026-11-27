@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1D6355">
+<title>KinetiTrack - הדגמה</title>
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="apple-touch-icon" href="app-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#1D6355}a:hover{color:#123F38}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+select{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #E8A13A;outline-offset:2px}
+</style>
+<style>html,body{margin:0;background:#DCE7E4}</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="screen">
+<div dir="rtl" lang="he" style="width: 100%; max-width: 430px; height: 100vh; height: 100dvh; max-height: 900px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; position: relative; background: #FFFFFF; color: #14211E; font-family: Heebo, system-ui, sans-serif; font-size: 16px; text-align: right">
+
+<div style="flex: none; background: #FFF4DE; color: #5C3D00; font-size: 12px; text-align: center; padding: 5px 8px">הדגמה בלבד - כל השמות והתוצאות בדויים</div>
+
+<sc-if value="{{ showHeader }}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; background: #1D6355; color: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 60px; box-sizing: border-box">
+<button type="button" onClick="{{ goBack }}" aria-label="חזרה" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(255,255,255,0.14); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 19px; font-weight: 700; line-height: 1.25">{{ headerTitle }}</div>
+<div style="font-size: 13px; color: #CFE9E1">{{ headerSub }}</div>
+</div>
+<sc-if value="{{ inGroup }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ endGroup }}" style="flex: none; min-height: 44px; padding: 0 16px; border: 1px solid #FFFFFF; border-radius: 12px; background: transparent; color: #FFFFFF; font-size: 15px; font-weight: 500">סיום</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+<div style="flex: none; display: flex; justify-content: flex-start; padding: 10px 14px">
+<button type="button" onClick="{{ openMenu }}" aria-label="תפריט" style="width: 48px; height: 48px; border: 1px solid #C9D8D4; border-radius: 14px; background: #FFFFFF; color: #1D6355; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+<img src="app-icon.png" alt="סמל האפליקציה" style="width: 148px; height: 148px; border-radius: 34px">
+<div dir="ltr" style="font-size: 32px; font-weight: 800; color: #123F38">KinetiTrack</div>
+<div style="font-size: 16px; color: #4E625D">יום שישי, 27 בנובמבר 2026</div>
+</div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 0 20px 20px">
+<button type="button" onClick="{{ startAdd }}" style="min-height: 62px; border: 0; border-radius: 16px; background: #1D6355; color: #FFFFFF; font-size: 21px; font-weight: 700">+ הוספת תוצאה</button>
+<button type="button" onClick="{{ startFind }}" style="min-height: 62px; border: 2px solid #1D6355; border-radius: 16px; background: #FFFFFF; color: #1D6355; font-size: 20px; font-weight: 700">חיפוש מתאמן/ת</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMenu }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px">
+<sc-for list="{{ menuItems }}" as="m" hint-placeholder-count="6">
+<button type="button" onClick="{{ m.pick }}" style="flex: none; min-height: 54px; text-align: right; padding: 0 16px; border: 1px solid #D5E1DE; border-radius: 14px; background: #FFFFFF; color: #14211E; font-size: 17px; font-weight: 500">{{ m.label }}</button>
+</sc-for>
+<button type="button" onClick="{{ resetDemo }}" style="flex: none; margin-top: 12px; min-height: 48px; border: 1px dashed #8AA39D; border-radius: 14px; background: #FFFFFF; color: #4E625D; font-size: 15px">איפוס ההדגמה</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMode }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 20px">
+<button type="button" onClick="{{ pickSingle }}" style="min-height: 112px; border: 0; border-radius: 18px; background: #1D6355; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+<span style="font-size: 22px; font-weight: 700">מתאמן/ת אחד/ת</span>
+<span style="font-size: 14px; color: #CFE9E1">כמה פעילויות לאותו מתאמן</span>
+</button>
+<button type="button" onClick="{{ pickGroup }}" style="min-height: 112px; border: 2px solid #1D6355; border-radius: 18px; background: #FFFFFF; color: #1D6355; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+<span style="font-size: 22px; font-weight: 700">קבוצה</span>
+<span style="font-size: 14px; color: #4E625D">אותה פעילות לכמה מתאמנים</span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isGroupSetup }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 18px 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 700">הקשר</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ contextOptions }}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 700">פעילות <span style="color: #B3261E">*</span></div>
+<button type="button" onClick="{{ openPicker }}" style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px; border: 2px solid #9DB7B0; border-radius: 14px; background: #FFFFFF; color: #14211E; font-size: 19px; font-weight: 700"><span dir="auto">{{ activityName }}</span><span style="font-size: 14px; color: #1D6355; font-weight: 500">בחירה</span></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 700">תאריך</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ dateOptions }}" as="d" hint-placeholder-count="2">
+<button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="{{ d.style }}">{{ d.label }}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="color: #B3261E; font-weight: 500">{{ error }}</div>
+</sc-if>
+<button type="button" onClick="{{ beginGroup }}" style="margin-top: auto; flex: none; min-height: 58px; border: 0; border-radius: 16px; background: #1D6355; color: #FFFFFF; font-size: 20px; font-weight: 700">התחלה</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSearch }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px">
+<sc-if value="{{ hasSaved }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: #E3F3EA; color: #0F4F2A">
+<div style="flex: 1"><div style="font-weight: 700">{{ savedLine }}</div><div style="font-size: 14px">{{ savedCompare }}</div></div>
+<button type="button" onClick="{{ undoSave }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #0F4F2A; border-radius: 12px; background: #FFFFFF; color: #0F4F2A; font-weight: 700">ביטול</button>
+</div>
+</sc-if>
+<label for="q" style="font-weight: 700">חיפוש מתאמן/ת</label>
+<input id="q" type="text" value="{{ q }}" onChange="{{ onQ }}" maxLength="40" autoComplete="off" placeholder="שם, כינוי או מספר" style="flex: none; height: 56px; box-sizing: border-box; padding: 0 14px; border: 2px solid #9DB7B0; border-radius: 14px; font-size: 20px; text-align: right">
+<sc-if value="{{ showSearchHint }}" hint-placeholder-val="{{ true }}">
+<div style="color: #4E625D; font-size: 15px">שמות מוצגים רק אחרי הקלדה. בהדגמה נסו להקליד: נועם</div>
+</sc-if>
+<sc-for list="{{ matches }}" as="t" hint-placeholder-count="0">
+<div style="flex: none; border: 1px solid #D5E1DE; border-radius: 14px; overflow: hidden">
+<div style="display: flex; align-items: stretch">
+<button type="button" onClick="{{ t.pick }}" style="flex: 1; min-height: 56px; text-align: right; padding: 6px 14px; border: 0; background: #FFFFFF; color: #14211E">
+<span style="display: block; font-size: 18px; font-weight: 700">{{ t.name }}</span>
+<span style="display: block; font-size: 13px; color: #4E625D">{{ t.nick }}</span>
+<sc-if value="{{ t.recorded }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 8px; background: #FFF4DE; color: #5C3D00; font-size: 13px; font-weight: 700">{{ t.recordedText }}</span>
+</sc-if>
+</button>
+<button type="button" onClick="{{ t.toggle }}" aria-expanded="{{ t.open }}" style="flex: none; min-width: 66px; border: 0; border-right: 1px solid #D5E1DE; background: #F3F8F6; color: #1D6355; font-size: 14px; font-weight: 500">פרטים</button>
+</div>
+<sc-if value="{{ t.open }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 8px 14px; background: #F3F8F6; font-size: 14px; color: #31453F">{{ t.details }}</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ noMatches }}" hint-placeholder-val="{{ false }}">
+<div style="color: #4E625D">לא נמצאו מתאמנים. בדקו את האיות.</div>
+<button type="button" onClick="{{ notInDemo }}" style="flex: none; min-height: 48px; border: 1px solid #1D6355; border-radius: 12px; background: #FFFFFF; color: #1D6355; font-weight: 700">+ מתאמן/ת חדש/ה</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEntry }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 20px">
+<sc-if value="{{ showForm }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{ inGroup }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 8px 12px; border-radius: 12px; background: #F3F8F6; font-size: 15px; color: #31453F"><span dir="auto" style="font-weight: 700">{{ activityName }}</span> · {{ contextName }} · {{ dateName }}</div>
+</sc-if>
+<sc-if value="{{ notGroup }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ contextOptions }}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+<button type="button" onClick="{{ openPicker }}" style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; border: 2px solid #9DB7B0; border-radius: 14px; background: #FFFFFF; color: #14211E; font-size: 19px; font-weight: 700"><span dir="auto">{{ activityName }}</span><span style="font-size: 14px; color: #1D6355; font-weight: 500">פעילות</span></button>
+</div>
+</sc-if>
+<label for="val" style="font-weight: 700">תוצאה <span style="color: #B3261E">*</span> <span style="font-weight: 400; color: #4E625D">{{ unitHint }}</span></label>
+<input id="val" type="text" inputMode="decimal" dir="ltr" value="{{ value }}" onChange="{{ onValue }}" maxLength="8" autoComplete="off" placeholder="{{ placeholder }}" style="{{ valueStyle }}">
+<sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="color: #B3261E; font-weight: 500">{{ error }}</div>
+</sc-if>
+<button type="button" onClick="{{ save }}" style="min-height: 58px; border: 0; border-radius: 16px; background: #1D6355; color: #FFFFFF; font-size: 21px; font-weight: 700">שמירה</button>
+<div style="font-size: 15px; color: #31453F">{{ previousLine }}</div>
+<sc-if value="{{ hasDuplicate }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 8px 12px; border-radius: 12px; background: #FFF4DE; color: #5C3D00; font-size: 15px">{{ duplicateLine }}</div>
+</sc-if>
+<sc-if value="{{ notGroup }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ dateOptions }}" as="d" hint-placeholder-count="2">
+<button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="{{ d.style }}">{{ d.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ noteClosed }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ openNote }}" style="min-height: 44px; border: 0; background: transparent; color: #1D6355; font-weight: 700; text-align: right; padding: 0">+ הוספת הערה</button>
+</sc-if>
+<sc-if value="{{ noteOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="note" style="font-weight: 700">הערה</label>
+<input id="note" type="text" value="{{ note }}" onChange="{{ onNote }}" maxLength="200" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #9DB7B0; border-radius: 12px; font-size: 16px">
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ showSuccess }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div role="status" style="padding: 20px 14px; border-radius: 16px; background: #E3F3EA; color: #0F4F2A; text-align: center">
+<div style="font-size: 22px; font-weight: 800">{{ savedLine }}</div>
+<div style="font-size: 17px; margin-top: 4px">{{ savedCompare }}</div>
+</div>
+<button type="button" onClick="{{ addAnother }}" style="min-height: 58px; border: 0; border-radius: 16px; background: #1D6355; color: #FFFFFF; font-size: 19px; font-weight: 700">תוצאה נוספת</button>
+<button type="button" onClick="{{ nextTrainee }}" style="min-height: 54px; border: 2px solid #1D6355; border-radius: 16px; background: #FFFFFF; color: #1D6355; font-size: 18px; font-weight: 700">מתאמן/ת הבא/ה</button>
+<button type="button" onClick="{{ openCard }}" style="min-height: 48px; border: 1px solid #C9D8D4; border-radius: 14px; background: #FFFFFF; color: #14211E; font-size: 16px">לכרטיס המתאמן/ת</button>
+<button type="button" onClick="{{ undoSave }}" style="min-height: 44px; border: 0; background: transparent; color: #B3261E; font-weight: 700">ביטול השמירה</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCard }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 20px">
+<button type="button" onClick="{{ addFromCard }}" style="flex: none; min-height: 54px; border: 0; border-radius: 16px; background: #1D6355; color: #FFFFFF; font-size: 19px; font-weight: 700">+ הוספת תוצאה</button>
+<div style="flex: none; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ cardEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="color: #4E625D; text-align: center; padding: 24px 0">אין עדיין תוצאות. הוסיפו את התוצאה הראשונה.</div>
+</sc-if>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+<div style="flex: none; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 6px 0 0; font-size: 15px; color: #1D6355">{{ g.name }}</h2>
+<sc-for list="{{ g.items }}" as="a" hint-placeholder-count="2">
+<button type="button" onClick="{{ a.pick }}" style="display: flex; align-items: center; gap: 10px; text-align: right; padding: 12px; border: 1px solid #D5E1DE; border-radius: 14px; background: #FFFFFF; color: #14211E">
+<span style="flex: 1; min-width: 0; display: block">
+<span dir="ltr" style="display: block; text-align: right; font-weight: 700; font-size: 16px">{{ a.name }}</span>
+<span style="display: block; font-size: 22px; font-weight: 800">{{ a.latest }}</span>
+<span style="{{ a.deltaStyle }}">{{ a.delta }}</span>
+<span style="display: block; font-size: 12px; color: #4E625D">{{ a.meta }}</span>
+</span>
+<svg width="96" height="44" viewBox="0 0 96 44" fill="none" aria-hidden="true" style="flex: none"><path d="{{ a.spark }}" stroke="#1D6355" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{ a.sparkDot }}" fill="#1D6355"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isChart }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 20px">
+<div style="flex: none; display: flex; gap: 8px">
+<sc-for list="{{ rangeOptions }}" as="r" hint-placeholder-count="3">
+<button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="{{ r.style }}">{{ r.label }}</button>
+</sc-for>
+</div>
+<div style="flex: none; display: flex; gap: 8px">
+<sc-for list="{{ chartContexts }}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+<div style="flex: none; font-size: 13px; color: #4E625D">{{ directionNote }}</div>
+<sc-if value="{{ hasChart }}" hint-placeholder-val="{{ true }}">
+<div dir="ltr" style="flex: none; border: 1px solid #D5E1DE; border-radius: 14px; padding: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #4E625D"><span>{{ chartMax }}</span></div>
+<svg width="340" height="170" viewBox="0 0 340 170" fill="none" role="img" aria-label="גרף התוצאות לאורך זמן" style="display: block"><path d="M6 10H334M6 85H334M6 160H334" stroke="#E3ECEA" stroke-width="1"></path><path d="{{ chartPath }}" stroke="#1D6355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{ chartDots }}" fill="#1D6355"></path></svg>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #4E625D"><span>{{ chartMin }}</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #31453F; border-top: 1px solid #E3ECEA; padding-top: 4px"><span dir="rtl">{{ chartFrom }}</span><span dir="rtl">{{ chartTo }}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ chartEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="color: #4E625D; text-align: center; padding: 24px 0">אין תוצאות בטווח ובהקשר שנבחרו.</div>
+</sc-if>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+<div style="flex: none; border: 1px solid #D5E1DE; border-radius: 12px; padding: 8px 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="flex: 1"><div style="font-size: 18px; font-weight: 800">{{ r.value }}</div><div style="font-size: 13px; color: #4E625D">{{ r.date }}</div><div style="font-size: 13px; color: #31453F">{{ r.note }}</div></div>
+<button type="button" onClick="{{ r.edit }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #1D6355; border-radius: 12px; background: #FFFFFF; color: #1D6355; font-weight: 700">עריכה</button>
+<button type="button" onClick="{{ r.remove }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #B3261E; border-radius: 12px; background: #FFFFFF; color: #B3261E; font-weight: 700">מחיקה</button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isProgress }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+<h1 style="flex: none; margin: 0; padding: 14px 16px; background: #1D6355; color: #FFFFFF; font-size: 21px">התקדמות</h1>
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 20px">
+<div style="flex: none; display: flex; gap: 6px">
+<sc-for list="{{ periodOptions }}" as="p" hint-placeholder-count="4">
+<button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="{{ p.style }}">{{ p.label }}</button>
+</sc-for>
+</div>
+<div style="flex: none; display: flex; gap: 8px">
+<sc-for list="{{ progressContexts }}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+<label for="cat" style="font-size: 14px; font-weight: 700">קטגוריה</label>
+<select id="cat" value="{{ progressCat }}" onChange="{{ onProgressCat }}" style="flex: none; height: 46px; box-sizing: border-box; padding: 0 10px; border: 1px solid #9DB7B0; border-radius: 12px; background: #FFFFFF; font-size: 16px">
+<option value="all">כל הקטגוריות</option>
+<option value="agility">זריזות</option>
+<option value="balance">שיווי משקל</option>
+<option value="coordination">קואורדינציה</option>
+<option value="flexibility">גמישות</option>
+<option value="power">כוח ועוצמה</option>
+<option value="reaction">תגובה</option>
+<option value="speed">מהירות</option>
+</select>
+<div style="flex: none; display: flex; gap: 10px">
+<div style="flex: 1; padding: 10px; border-radius: 14px; background: #F3F8F6; text-align: center"><div style="font-size: 28px; font-weight: 800; color: #123F38">{{ totalResults }}</div><div style="font-size: 13px">תוצאות שנרשמו</div></div>
+<div style="flex: 1; padding: 10px; border-radius: 14px; background: #F3F8F6; text-align: center"><div style="font-size: 28px; font-weight: 800; color: #123F38">{{ totalTrainees }}</div><div style="font-size: 13px">מתאמנים שנרשמו להם תוצאות</div></div>
+</div>
+<sc-if value="{{ progressEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="text-align: center; color: #4E625D; padding: 16px 0">אין תוצאות בתקופה ובמסננים שנבחרו.</div>
+<button type="button" onClick="{{ show30 }}" style="flex: none; min-height: 48px; border: 1px solid #1D6355; border-radius: 12px; background: #FFFFFF; color: #1D6355; font-weight: 700">הצגת 30 ימים</button>
+</sc-if>
+<sc-if value="{{ progressHas }}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 13px; color: #4E625D">מספר מתאמנים בכל פעילות. ההשוואה היא לתוצאה הקודמת באותו הקשר.</div>
+</sc-if>
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="3">
+<div style="flex: none; border: 1px solid #D5E1DE; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span dir="ltr" style="font-weight: 700">{{ b.name }}</span><span style="font-size: 13px; color: #4E625D">{{ b.count }}</span></div>
+<div aria-hidden="true" style="display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: #EEF2F1">
+<div style="{{ b.s1 }}"></div><div style="{{ b.s2 }}"></div><div style="{{ b.s3 }}"></div><div style="{{ b.s4 }}"></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px">
+<span style="color: #17693A; font-weight: 700">השתפרו {{ b.better }}</span>
+<span style="color: #4E625D">ללא שינוי {{ b.same }}</span>
+<span style="color: #A13D08; font-weight: 700">ירדו {{ b.worse }}</span>
+<span style="color: #245E8C">תוצאה ראשונה {{ b.first }}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; display: flex; border-top: 1px solid #D5E1DE; background: #FFFFFF">
+<button type="button" onClick="{{ goHome }}" aria-pressed="{{ isHome }}" style="{{ homeTabStyle }}">בית</button>
+<button type="button" onClick="{{ goProgress }}" aria-pressed="{{ isProgress }}" style="{{ progressTabStyle }}">התקדמות</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #FFFFFF; display: flex; flex-direction: column; z-index: 5">
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: #1D6355; color: #FFFFFF">
+<div style="font-size: 19px; font-weight: 700">בחירת פעילות</div>
+<button type="button" onClick="{{ closePicker }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #FFFFFF; border-radius: 12px; background: transparent; color: #FFFFFF">סגירה</button>
+</div>
+<div style="flex: none; padding: 10px 16px">
+<input type="text" aria-label="חיפוש פעילות" value="{{ pq }}" onChange="{{ onPq }}" maxLength="40" placeholder="חיפוש פעילות" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 12px; border: 2px solid #9DB7B0; border-radius: 12px; font-size: 17px">
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 0 16px 20px">
+<sc-for list="{{ pickerGroups }}" as="g" hint-placeholder-count="3">
+<div style="flex: none; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 8px 0 0; font-size: 14px; color: #1D6355">{{ g.name }}</h2>
+<sc-for list="{{ g.items }}" as="a" hint-placeholder-count="2">
+<button type="button" onClick="{{ a.pick }}" dir="ltr" style="min-height: 50px; text-align: right; padding: 0 14px; border: 1px solid #D5E1DE; border-radius: 12px; background: #FFFFFF; color: #14211E; font-size: 17px; font-weight: 500">{{ a.name }}</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; right: 16px; left: 16px; bottom: 74px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: #14211E; color: #FFFFFF; z-index: 6">
+<div style="flex: 1">{{ toast }}</div>
+<sc-if value="{{ canRestore }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ restore }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #FFFFFF; border-radius: 10px; background: transparent; color: #FFFFFF; font-weight: 700">שחזור</button>
+</sc-if>
+<button type="button" onClick="{{ closeToast }}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #CFE9E1">סגירה</button>
+</div>
+</sc-if>
+</div>
+</template>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script>
+(function () {
+  var h = React.createElement;
+  var names = { onclick: 'onClick', onchange: 'onChange', inputmode: 'inputMode', maxlength: 'maxLength', autocomplete: 'autoComplete', 'for': 'htmlFor', 'class': 'className' };
+  var whole = /^\{\{\s*([\w.$]+)\s*\}\}$/;
+  var each = /\{\{\s*([\w.$]+)\s*\}\}/g;
+
+  function look(scope, key) {
+    if (key === 'true') return true;
+    if (key === 'false') return false;
+    return key.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, scope);
+  }
+  function fill(text, scope) {
+    var m = text.match(whole);
+    if (m) return look(scope, m[1]);
+    return text.replace(each, function (_, key) { var v = look(scope, key); return v == null ? '' : v; });
+  }
+  function css(text) {
+    var out = {};
+    String(text || '').split(';').forEach(function (part) {
+      var i = part.indexOf(':');
+      if (i < 0) return;
+      var key = part.slice(0, i).trim().replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
+      out[key] = part.slice(i + 1).trim();
+    });
+    return out;
+  }
+  function children(node, scope) {
+    return Array.prototype.map.call(node.childNodes, function (child, i) { return build(child, scope, i); });
+  }
+  function build(node, scope, key) {
+    if (node.nodeType === 3) {
+      var text = node.nodeValue;
+      if (!text.trim() && text.indexOf('\n') >= 0) return null;
+      var value = fill(text, scope);
+      return value == null ? null : String(value);
+    }
+    if (node.nodeType !== 1) return null;
+    var tag = node.localName;
+    if (tag === 'sc-if') {
+      return fill(node.getAttribute('value'), scope) ? h(React.Fragment, { key: key }, children(node, scope)) : null;
+    }
+    if (tag === 'sc-for') {
+      var list = fill(node.getAttribute('list'), scope) || [];
+      var as = node.getAttribute('as');
+      return h(React.Fragment, { key: key }, list.map(function (item, i) {
+        var inner = Object.create(scope);
+        inner[as] = item;
+        return h(React.Fragment, { key: i }, children(node, inner));
+      }));
+    }
+    var props = { key: key };
+    Array.prototype.forEach.call(node.attributes, function (a) {
+      if (a.name.indexOf('hint-') === 0) return;
+      var name = names[a.name] || a.name;
+      if (name.indexOf('aria-') !== 0) name = name.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
+      var v = fill(a.value, scope);
+      props[name] = name === 'style' ? css(v) : (name === 'maxLength' ? Number(v) : v);
+    });
+    var kids = children(node, scope).filter(function (k) { return k !== null; });
+    return h.apply(null, [tag, props].concat(kids.length ? [kids] : []));
+  }
+
+  var DCLogic = (function () {
+    return class extends React.Component {
+      render() {
+        var root = document.getElementById('screen').content.firstElementChild;
+        return build(root, this.renderVals(), 'root');
+      }
+    };
+  })();
+
+const CATS = { agility: 'זריזות', balance: 'שיווי משקל', coordination: 'קואורדינציה', flexibility: 'גמישות', power: 'כוח ועוצמה', reaction: 'תגובה', speed: 'מהירות' };
+const ACTS = [
+  { id: 'sprint', name: '10m Sprint', cat: 'speed', time: true, dec: 2, unit: 'שניות', lower: true, base: 2.15, step: 0.04, spread: 0.3 },
+  { id: 'ttest', name: 'T-Test', cat: 'agility', time: true, dec: 2, unit: 'שניות', lower: true, base: 11.8, step: 0.18, spread: 1.4 },
+  { id: 'flamingo', name: 'Flamingo Balance', cat: 'balance', dec: 0, unit: 'נפילות', lower: true, base: 7, step: 1, spread: 3 },
+  { id: 'ybal', name: 'Y-Balance', cat: 'balance', dec: 1, unit: 'ס״מ', lower: false, base: 68, step: 1.6, spread: 8 },
+  { id: 'side', name: 'Sideways Jumps', cat: 'coordination', dec: 0, unit: 'חזרות', lower: false, base: 34, step: 2, spread: 8 },
+  { id: 'reach', name: 'Sit and Reach', cat: 'flexibility', dec: 1, unit: 'ס״מ', lower: false, base: 24, step: 1, spread: 6 },
+  { id: 'jump', name: 'Vertical Jump', cat: 'power', dec: 0, unit: 'ס״מ', lower: false, base: 29, step: 1.4, spread: 6 },
+  { id: 'push', name: 'Push-ups', cat: 'power', dec: 0, unit: 'חזרות', lower: false, base: 18, step: 2, spread: 8 },
+  { id: 'react', name: 'Light Reaction', cat: 'reaction', dec: 0, unit: 'ms', lower: true, base: 420, step: 14, spread: 60 }
+];
+const CTX = { test: 'מבחן', check: 'בדיקה', training: 'אימון' };
+const MONTHS = ['בינואר', 'בפברואר', 'במרץ', 'באפריל', 'במאי', 'ביוני', 'ביולי', 'באוגוסט', 'בספטמבר', 'באוקטובר', 'בנובמבר', 'בדצמבר'];
+const ISO = (s) => '⁦' + s + '⁩';
+
+function dateText(ago) {
+  const d = new Date(2026, 10, 27 - ago);
+  return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+}
+function actById(id) { return ACTS.find((a) => a.id === id); }
+function fmt(a, v) {
+  const s = v.toFixed(a.dec);
+  if (a.time || a.dec === 0) return s;
+  return s.replace(/\.?0+$/, '');
+}
+function withUnit(a, v) { return ISO(fmt(a, v)) + ' ' + a.unit; }
+
+function makeData() {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const first = ['נועם', 'איתי', 'יעל', 'עומר', 'מאיה', 'דניאל', 'שירה', 'אורי', 'תמר', 'יונתן', 'רוני', 'אביב', 'ליאור', 'הילה', 'עידו'];
+  const last = ['לוי', 'כהן', 'מזרחי', 'פרץ', 'ביטון', 'אברהם', 'פרידמן', 'שפירא', 'דהן', 'אזולאי', 'מלכה', 'קדוש'];
+  const trainees = [];
+  for (let i = 0; i < 60; i++) {
+    trainees.push({ id: 101 + i, first: first[i % 15], last: last[(i * 5 + Math.floor(i / 12)) % 12], nick: '', bAgo: new Date(2009 + Math.floor(rnd() * 8), Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 27)) });
+  }
+  trainees[0].first = 'נועם'; trainees[0].last = 'לוי'; trainees[0].nick = 'נועמי'; trainees[0].bAgo = new Date(2013, 2, 4);
+  trainees[30].first = 'נועם'; trainees[30].last = 'לוי'; trainees[30].nick = ''; trainees[30].bAgo = new Date(2015, 7, 19);
+  trainees[45].last = 'קדוש';
+  const results = [];
+  let id = 1;
+  trainees.forEach((t, ti) => {
+    ACTS.forEach((a, ai) => {
+      const rich = ti === 0;
+      if (!rich && rnd() > 0.55) return;
+      const level = a.base + (rnd() - 0.5) * a.spread;
+      const n = rich ? 6 : 2 + Math.floor(rnd() * 4);
+      let ago = rich ? 1 + (ai % 5) : 1 + Math.floor(rnd() * 24);
+      const days = [];
+      for (let k = 0; k < n; k++) { days.push(ago); ago += 9 + Math.floor(rnd() * 12); }
+      days.reverse().forEach((day, k) => {
+        const trend = (a.lower ? -1 : 1) * a.step * k * 0.7;
+        const noise = (rnd() - 0.5) * a.step * 2.2;
+        const v = Number((level + trend + noise).toFixed(a.dec));
+        const context = rich ? 'test' : (rnd() < 0.75 ? 'test' : (rnd() < 0.5 ? 'training' : 'check'));
+        results.push({ id: id++, t: t.id, a: a.id, v: v, day: day, ctx: context, note: '' });
+      });
+    });
+  });
+  return { trainees: trainees, results: results, nextId: id };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.fresh();
+  }
+  fresh() {
+    const data = makeData();
+    return {
+      trainees: data.trainees, results: data.results, nextId: data.nextId,
+      screen: 'home', stack: [], mode: 'single', purpose: 'add', tid: null,
+      ctx: 'test', aid: null, ago: 0, value: '', note: '', noteOpen: false, error: '',
+      q: '', openId: null, pq: '', picker: false, recent: ['sprint', 'jump'],
+      saved: null, done: false, editId: null, cat: 'all',
+      chartAid: 'sprint', range: 90, chartCtx: 'test',
+      period: 7, pctx: 'test', pcat: 'all', toast: '', removed: null
+    };
+  }
+  go(screen, extra) {
+    this.setState((s) => Object.assign({ screen: screen, stack: s.stack.concat([s.screen]), toast: '', error: '', picker: false }, extra || {}));
+  }
+  back() {
+    this.setState((s) => {
+      const stack = s.stack.slice();
+      const prev = stack.pop() || 'home';
+      return { screen: prev, stack: stack, error: '', done: false, editId: null, value: '', note: '', noteOpen: false, q: '', openId: null, toast: '', saved: null };
+    });
+  }
+  home() { this.setState({ screen: 'home', stack: [], mode: 'single', saved: null, done: false, editId: null, value: '', note: '', noteOpen: false, q: '', toast: '', error: '', aid: null, ago: 0, ctx: 'test' }); }
+  previousOf(results, tid, aid, ctx, day, id) {
+    return results
+      .filter((r) => r.t === tid && r.a === aid && r.ctx === ctx && r.id !== id && (r.day > day || (r.day === day && r.id < id)))
+      .sort((x, y) => (x.day - y.day) || (y.id - x.id))[0];
+  }
+  compare(a, now, prev) {
+    if (!prev) return { kind: 'first', text: 'תוצאה ראשונה', arrow: '' };
+    const diff = Number((now - prev.v).toFixed(a.dec));
+    if (diff === 0) return { kind: 'same', text: 'ללא שינוי', arrow: '' };
+    const better = a.lower ? diff < 0 : diff > 0;
+    const amount = ISO(fmt(a, Math.abs(diff))) + ' ' + a.unit;
+    const word = a.time ? (better ? 'מהיר ב-' : 'איטי ב-') : (better ? 'טוב יותר ב-' : 'פחות טוב ב-');
+    return { kind: better ? 'better' : 'worse', text: word + amount, arrow: diff > 0 ? ' ▲' : ' ▼' };
+  }
+  save() {
+    const s = this.state;
+    const a = s.aid ? actById(s.aid) : null;
+    if (!a) { this.setState({ error: 'יש לבחור פעילות' }); return; }
+    const raw = s.value.trim().replace(',', '.');
+    const pattern = a.dec === 0 ? /^\d+$/ : new RegExp('^\\d+(\\.\\d{1,' + a.dec + '})?$');
+    if (!pattern.test(raw)) {
+      this.setState({ error: a.dec === 0 ? 'יש להזין מספר שלם' : 'יש להזין מספר, עד ' + a.dec + ' ספרות אחרי הנקודה' });
+      return;
+    }
+    const v = Number(raw);
+    let results;
+    let id = s.editId;
+    let before = null;
+    if (id) {
+      before = s.results.find((r) => r.id === id);
+      results = s.results.map((r) => r.id === id ? Object.assign({}, r, { v: v, ctx: s.ctx, a: a.id, day: s.ago, note: s.note }) : r);
+    } else {
+      id = s.nextId;
+      results = s.results.concat([{ id: id, t: s.tid, a: a.id, v: v, day: s.ago, ctx: s.ctx, note: s.note }]);
+    }
+    const cmp = this.compare(a, v, this.previousOf(results, s.tid, a.id, s.ctx, s.ago, id));
+    const saved = { id: id, before: before, line: 'נשמר: ' + withUnit(a, v), compare: cmp.text };
+    const recent = [a.id].concat(s.recent.filter((x) => x !== a.id)).slice(0, 3);
+    const common = { results: results, nextId: s.editId ? s.nextId : s.nextId + 1, saved: saved, recent: recent, value: '', note: '', noteOpen: false, error: '' };
+    if (s.editId) {
+      this.setState(Object.assign(common, { editId: null, screen: 'chart', stack: s.stack.slice(0, -1), saved: null, chartAid: a.id, chartCtx: s.ctx, toast: 'השינוי נשמר' }));
+    } else if (s.mode === 'group') {
+      this.setState(Object.assign(common, { screen: 'search', stack: ['home', 'mode', 'groupSetup'], q: '', openId: null }));
+    } else {
+      this.setState(Object.assign(common, { done: true }));
+    }
+  }
+  undo() {
+    const s = this.state;
+    if (!s.saved) return;
+    const results = s.results.filter((r) => r.id !== s.saved.id);
+    this.setState({ results: results, saved: null, done: false, removed: null, toast: 'השמירה בוטלה' });
+  }
+  paths(list, w, h, pad) {
+    if (!list.length) return { line: '', dots: '', min: 0, max: 0 };
+    const vals = list.map((r) => r.v);
+    const min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    const oldest = list[0].day, newest = list[list.length - 1].day;
+    const pts = list.map((r, i) => {
+      const x = oldest === newest ? (list.length === 1 ? w / 2 : pad + (w - 2 * pad) * i / (list.length - 1)) : pad + (w - 2 * pad) * (oldest - r.day) / (oldest - newest);
+      const y = max === min ? h / 2 : h - pad - (h - 2 * pad) * (r.v - min) / (max - min);
+      return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+    });
+    return {
+      line: pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' '),
+      pts: pts, min: min, max: max
+    };
+  }
+  dot(p, r) { return 'M' + (p[0] - r) + ' ' + p[1] + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0'; }
+  options(entries, current, pick, small) {
+    return entries.map((e) => {
+      const on = e[0] === current;
+      return {
+        label: e[1], on: on, pick: () => pick(e[0]),
+        style: 'flex: 1 1 0; min-height: 44px; padding: 0 ' + (small ? '6px' : '10px') + '; border-radius: 12px; font-size: ' + (small ? '14px' : '16px') + '; font-weight: 700; border: 2px solid ' + (on ? '#1D6355' : '#C9D8D4') + '; background: ' + (on ? '#1D6355' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#31453F')
+      };
+    });
+  }
+  renderVals() {
+    const s = this.state;
+    const a = s.aid ? actById(s.aid) : null;
+    const t = s.trainees.find((x) => x.id === s.tid);
+    const nameOf = (x) => x.first + ' ' + x.last;
+    const birth = (x) => x.bAgo.getDate() + ' ' + MONTHS[x.bAgo.getMonth()] + ' ' + x.bAgo.getFullYear();
+    const inGroup = s.mode === 'group' && (s.screen === 'search' || s.screen === 'entry');
+    const ctxEntries = [['test', CTX.test], ['check', CTX.check], ['training', CTX.training]];
+    const vals = {
+      isHome: s.screen === 'home', isMenu: s.screen === 'menu', isMode: s.screen === 'mode', isGroupSetup: s.screen === 'groupSetup',
+      isSearch: s.screen === 'search', isEntry: s.screen === 'entry', isCard: s.screen === 'card', isChart: s.screen === 'chart', isProgress: s.screen === 'progress',
+      showHeader: s.screen !== 'home' && s.screen !== 'progress', showTabs: s.screen === 'home' || s.screen === 'progress',
+      inGroup: inGroup, notGroup: !inGroup,
+      goBack: () => this.back(), goHome: () => this.home(), goProgress: () => this.setState({ screen: 'progress', stack: ['home'], toast: '' }),
+      openMenu: () => this.go('menu'),
+      startAdd: () => this.go('mode', { purpose: 'add', saved: null, aid: null, ago: 0, ctx: 'test' }),
+      startFind: () => this.go('search', { purpose: 'find', mode: 'single', q: '', openId: null, saved: null }),
+      pickSingle: () => this.go('search', { mode: 'single', purpose: 'add', q: '', openId: null }),
+      pickGroup: () => this.go('groupSetup', { mode: 'group', purpose: 'add' }),
+      beginGroup: () => { if (!this.state.aid) { this.setState({ error: 'יש לבחור פעילות' }); return; } this.go('search', { q: '', openId: null, saved: null }); },
+      endGroup: () => this.home(),
+      resetDemo: () => this.setState(this.fresh()),
+      notInDemo: () => this.setState({ toast: 'המסך הזה לא כלול בהדגמה', removed: null }),
+      hasError: !!s.error, error: s.error,
+      hasToast: !!s.toast, toast: s.toast, closeToast: () => this.setState({ toast: '', removed: null }),
+      canRestore: !!s.removed, restore: () => this.setState((x) => ({ results: x.results.concat([x.removed]), removed: null, toast: 'התוצאה שוחזרה' })),
+      hasSaved: !!s.saved, savedLine: s.saved ? s.saved.line : '', savedCompare: s.saved ? s.saved.compare : '', undoSave: () => this.undo()
+    };
+    vals.menuItems = ['ניהול מתאמנים', 'פעילויות וקטגוריות', 'ארכיון', 'סל מחזור', 'גיבוי ושחזור', 'ייצוא לאקסל'].map((label) => ({ label: label, pick: vals.notInDemo }));
+
+    const titles = { menu: 'תפריט', mode: 'הוספת תוצאה', groupSetup: 'הזנה לקבוצה', search: s.purpose === 'find' ? 'חיפוש מתאמן/ת' : (s.mode === 'group' ? 'המתאמן/ת הבא/ה' : 'בחירת מתאמן/ת') };
+    let title = titles[s.screen] || '';
+    let sub = '';
+    if ((s.screen === 'entry' || s.screen === 'card') && t) { title = nameOf(t); sub = 'תאריך לידה: ' + birth(t); }
+    if (s.screen === 'entry' && s.editId) sub = 'עריכת תוצאה';
+    if (s.screen === 'search' && s.mode === 'group' && a) sub = ISO(a.name) + ' · ' + CTX[s.ctx];
+    if (s.screen === 'chart' && t) { title = ISO(actById(s.chartAid).name); sub = nameOf(t); }
+    vals.headerTitle = title;
+    vals.headerSub = sub;
+
+    vals.contextOptions = this.options(ctxEntries, s.ctx, (v) => this.setState({ ctx: v, error: '' }));
+    vals.dateOptions = this.options([[0, 'היום'], [1, 'אתמול']], s.ago, (v) => this.setState({ ago: v }), true);
+    if (s.editId && s.ago > 1) vals.dateOptions = this.options([[s.ago, dateText(s.ago)]], s.ago, () => {}, true);
+    vals.contextName = CTX[s.ctx];
+    vals.dateName = s.ago === 0 ? 'היום' : (s.ago === 1 ? 'אתמול' : dateText(s.ago));
+    vals.activityName = a ? a.name : 'בחרו פעילות';
+    vals.openPicker = () => this.setState({ picker: true, pq: '' });
+    vals.closePicker = () => this.setState({ picker: false });
+    vals.pickerOpen = s.picker;
+    vals.pq = s.pq;
+    vals.onPq = (e) => this.setState({ pq: e.target.value });
+    const pickAct = (x) => ({ name: x.name, pick: () => this.setState({ aid: x.id, picker: false, error: '', value: '' }) });
+    const needle = s.pq.trim().toLowerCase();
+    const found = ACTS.filter((x) => !needle || x.name.toLowerCase().includes(needle) || CATS[x.cat].includes(needle));
+    const pg = [];
+    if (!needle) pg.push({ name: 'אחרונות', items: s.recent.map(actById).map(pickAct) });
+    Object.keys(CATS).sort((x, y) => CATS[x].localeCompare(CATS[y], 'he')).forEach((c) => {
+      const items = found.filter((x) => x.cat === c).map(pickAct);
+      if (items.length) pg.push({ name: CATS[c], items: items });
+    });
+    vals.pickerGroups = pg;
+
+    const q = s.q.trim();
+    const matches = !q ? [] : s.trainees.filter((x) => nameOf(x).includes(q) || (x.nick && x.nick.includes(q)) || String(x.id).startsWith(q)).slice(0, 12);
+    vals.q = s.q;
+    vals.onQ = (e) => this.setState({ q: e.target.value, openId: null });
+    vals.showSearchHint = !q;
+    vals.noMatches = !!q && !matches.length;
+    vals.matches = matches.map((x) => {
+      const rec = s.mode === 'group' && s.purpose === 'add' ? s.results.filter((r) => r.t === x.id && r.a === s.aid && r.ctx === s.ctx && r.day === s.ago) : [];
+      return {
+        name: nameOf(x), nick: x.nick ? 'כינוי: ' + x.nick : '',
+        recorded: rec.length > 0,
+        recordedText: rec.length ? 'כבר נרשמה תוצאה: ' + withUnit(actById(s.aid), rec[rec.length - 1].v) : '',
+        open: s.openId === x.id,
+        details: 'תאריך לידה: ' + birth(x) + ' · מספר מתאמן/ת: ' + x.id,
+        toggle: () => this.setState({ openId: s.openId === x.id ? null : x.id }),
+        pick: () => {
+          if (s.purpose === 'find') this.go('card', { tid: x.id, cat: 'all', saved: null });
+          else this.go('entry', { tid: x.id, done: false, saved: null, value: '', note: '', noteOpen: false });
+        }
+      };
+    });
+
+    vals.showForm = !s.done;
+    vals.showSuccess = s.done;
+    vals.value = s.value;
+    vals.onValue = (e) => this.setState({ value: e.target.value, error: '' });
+    vals.unitHint = a ? '(' + a.unit + ')' : '';
+    vals.placeholder = a ? (a.dec ? '0.' + '0'.repeat(a.dec) : '0') : '';
+    vals.valueStyle = 'flex: none; width: 100%; height: 76px; box-sizing: border-box; text-align: center; font-size: 40px; font-weight: 800; border-radius: 16px; border: 2px solid ' + (s.error && a ? '#B3261E' : '#1D6355') + '; color: #14211E';
+    vals.save = () => this.save();
+    let prevLine = 'בחרו פעילות כדי לראות את התוצאה הקודמת';
+    let dup = '';
+    if (a && t) {
+      const prev = this.previousOf(s.results, t.id, a.id, s.ctx, s.ago, s.editId || s.nextId);
+      prevLine = prev ? 'תוצאה קודמת: ' + withUnit(a, prev.v) + ' · ' + dateText(prev.day) : 'אין תוצאה קודמת בהקשר הזה';
+      const same = s.results.filter((r) => r.t === t.id && r.a === a.id && r.ctx === s.ctx && r.day === s.ago && r.id !== s.editId);
+      if (same.length) dup = 'כבר נרשמה בתאריך זה תוצאה: ' + withUnit(a, same[same.length - 1].v) + '. שמירה תוסיף ניסיון נוסף.';
+    }
+    vals.previousLine = prevLine;
+    vals.hasDuplicate = !!dup;
+    vals.duplicateLine = dup;
+    vals.noteOpen = s.noteOpen;
+    vals.noteClosed = !s.noteOpen;
+    vals.openNote = () => this.setState({ noteOpen: true });
+    vals.note = s.note;
+    vals.onNote = (e) => this.setState({ note: e.target.value });
+    vals.addAnother = () => this.setState({ done: false, saved: null, aid: null, value: '' });
+    vals.nextTrainee = () => this.setState({ screen: 'search', stack: ['home', 'mode'], done: false, saved: null, q: '', openId: null });
+    vals.openCard = () => this.setState({ screen: 'card', stack: ['home'], done: false, saved: null, cat: 'all' });
+    vals.addFromCard = () => this.go('entry', { mode: 'single', purpose: 'add', done: false, saved: null, aid: null, value: '', ago: 0, ctx: 'test', editId: null });
+
+    const mine = t ? s.results.filter((r) => r.t === t.id) : [];
+    const byTime = (x, y) => (y.day - x.day) || (x.id - y.id);
+    const catKeys = Object.keys(CATS).sort((x, y) => CATS[x].localeCompare(CATS[y], 'he')).filter((c) => mine.some((r) => actById(r.a).cat === c));
+    vals.cardEmpty = !!t && !mine.length;
+    vals.chips = [['all', 'הכל']].concat(catKeys.map((c) => [c, CATS[c]])).map((e) => {
+      const on = s.cat === e[0];
+      return { label: e[1], on: on, pick: () => this.setState({ cat: e[0] }), style: 'min-height: 44px; padding: 0 14px; border-radius: 22px; font-size: 14px; font-weight: 700; border: 2px solid ' + (on ? '#1D6355' : '#C9D8D4') + '; background: ' + (on ? '#1D6355' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#31453F') };
+    });
+    const tone = { better: '#17693A', worse: '#A13D08', same: '#4E625D', first: '#245E8C' };
+    vals.groups = catKeys.filter((c) => s.cat === 'all' || s.cat === c).map((c) => ({
+      name: CATS[c],
+      items: ACTS.filter((x) => x.cat === c && mine.some((r) => r.a === x.id)).map((x) => {
+        const all = mine.filter((r) => r.a === x.id).sort(byTime);
+        const last = all[all.length - 1];
+        const same = all.filter((r) => r.ctx === last.ctx);
+        const cmp = this.compare(x, last.v, same[same.length - 2]);
+        const p = this.paths(same.slice(-6), 96, 44, 5);
+        const prev = same[same.length - 2];
+        return {
+          name: x.name, latest: withUnit(x, last.v),
+          delta: cmp.text + cmp.arrow,
+          deltaStyle: 'display: block; font-size: 15px; font-weight: 700; color: ' + tone[cmp.kind],
+          meta: CTX[last.ctx] + ' · ' + dateText(last.day) + (prev ? ' · קודם: ' + ISO(fmt(x, prev.v)) : ''),
+          spark: p.line, sparkDot: p.pts ? this.dot(p.pts[p.pts.length - 1], 3.5) : '',
+          pick: () => this.go('chart', { chartAid: x.id, chartCtx: last.ctx, range: 90 })
+        };
+      })
+    }));
+
+    const ca = actById(s.chartAid);
+    const series = mine.filter((r) => r.a === s.chartAid && r.ctx === s.chartCtx && (s.range === 0 || r.day < s.range)).sort(byTime);
+    const cp = this.paths(series, 340, 170, 10);
+    vals.rangeOptions = this.options([[30, '30 ימים'], [90, '90 ימים'], [0, 'הכל']], s.range, (v) => this.setState({ range: v }), true);
+    vals.chartContexts = this.options(ctxEntries, s.chartCtx, (v) => this.setState({ chartCtx: v }), true);
+    vals.directionNote = (ca.lower ? 'ערך נמוך יותר = תוצאה טובה יותר' : 'ערך גבוה יותר = תוצאה טובה יותר') + ' · ' + ca.unit;
+    vals.hasChart = series.length > 0;
+    vals.chartEmpty = series.length === 0;
+    vals.chartPath = cp.line;
+    vals.chartDots = cp.pts ? cp.pts.map((p) => this.dot(p, 4.5)).join('') : '';
+    vals.chartMax = series.length ? fmt(ca, cp.max) : '';
+    vals.chartMin = series.length ? fmt(ca, cp.min) : '';
+    vals.chartFrom = series.length ? dateText(series[0].day) : '';
+    vals.chartTo = series.length ? dateText(series[series.length - 1].day) : '';
+    vals.rows = series.slice().reverse().map((r) => ({
+      value: withUnit(ca, r.v), date: dateText(r.day), note: r.note,
+      edit: () => this.go('entry', { editId: r.id, mode: 'single', done: false, saved: null, aid: r.a, ctx: r.ctx, ago: r.day, value: fmt(ca, r.v), note: r.note, noteOpen: !!r.note }),
+      remove: () => this.setState((x) => ({ results: x.results.filter((y) => y.id !== r.id), removed: r, toast: 'התוצאה הועברה לסל המחזור' }))
+    }));
+
+    const inPeriod = (r) => s.period === 1 ? r.day === 1 : r.day < s.period;
+    const scope = s.results.filter((r) => r.ctx === s.pctx && (s.pcat === 'all' || actById(r.a).cat === s.pcat));
+    const current = scope.filter(inPeriod);
+    vals.periodOptions = this.options([[7, '7 ימים'], [1, 'אתמול'], [30, '30 ימים'], [90, '90 ימים']], s.period, (v) => this.setState({ period: v }), true);
+    vals.progressContexts = this.options(ctxEntries, s.pctx, (v) => this.setState({ pctx: v }), true);
+    vals.progressCat = s.pcat;
+    vals.onProgressCat = (e) => this.setState({ pcat: e.target.value });
+    vals.totalResults = current.length;
+    vals.totalTrainees = new Set(current.map((r) => r.t)).size;
+    vals.progressEmpty = current.length === 0;
+    vals.progressHas = current.length > 0;
+    vals.show30 = () => this.setState({ period: 30 });
+    vals.bars = ACTS.map((x) => {
+      const latest = {};
+      current.filter((r) => r.a === x.id).sort(byTime).forEach((r) => { latest[r.t] = r; });
+      const list = Object.keys(latest).map((k) => latest[k]);
+      const n = { better: 0, same: 0, worse: 0, first: 0 };
+      list.forEach((r) => { n[this.compare(x, r.v, this.previousOf(s.results, r.t, x.id, r.ctx, r.day, r.id)).kind]++; });
+      const seg = (count, color) => 'width: ' + (list.length ? (100 * count / list.length) : 0) + '%; background: ' + color;
+      return { name: x.name, total: list.length, count: 'מתאמנים: ' + list.length, better: n.better, same: n.same, worse: n.worse, first: n.first, s1: seg(n.better, '#2E8B57'), s2: seg(n.same, '#9AA5A1'), s3: seg(n.worse, '#D9661F'), s4: seg(n.first, '#8DB8DA') };
+    }).filter((b) => b.total > 0);
+
+    const tab = (on) => 'flex: 1; min-height: 58px; border: 0; border-top: 4px solid ' + (on ? '#1D6355' : 'transparent') + '; background: #FFFFFF; color: ' + (on ? '#1D6355' : '#4E625D') + '; font-size: 16px; font-weight: ' + (on ? '800' : '500');
+    vals.homeTabStyle = tab(s.screen === 'home');
+    vals.progressTabStyle = tab(s.screen === 'progress');
+    return vals;
+  }
+}
+
+  ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
+})();
+</script>
+</body>
+</html>
